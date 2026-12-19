@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geladinho Lucrativo · RendaPrática</title>
+<meta name="theme-color" content="#F25C8A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--rosa:#F25C8A;--rosa2:#D93F73;--rosa-c:#FFE3EC;--lilas:#8E6CEF;--lilas-c:#ECE6FF;--turq:#1FB5A6;--turq-c:#D9F5F1;--sol:#FFC85C;--sol-c:#FFF1CF;--ink:#4A2C3D;--mut:#8A6F7D;--bg:#FFF8F2;--card:#fff;--line:#F2E2E4;--ok:#1FA971;--warn:#E8A317;--bad:#E04B5A;--r:18px;--sh:0 6px 20px rgba(217,63,115,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;font-size:15px;line-height:1.4}
+h1,h2,h3,.brand{font-family:'Fredoka',sans-serif;font-weight:600}
+h2{font-size:22px;margin-bottom:4px}h3{font-size:16px;margin-bottom:8px}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:flex}
+.side{display:none}
+.main{flex:1;min-width:0;padding:14px 14px 100px;max-width:1100px;margin:0 auto;width:100%}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(0,0,0,.05)}
+.bottom a,.bottom button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--mut);padding:4px 0;border-radius:12px}
+.bottom .ic{font-size:21px}
+.bottom .on{color:var(--rosa2);background:var(--rosa-c)}
+@media(min-width:900px){
+ .side{display:flex;flex-direction:column;width:236px;background:#fff;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:18px 12px;gap:4px;overflow:auto}
+ .side .brand{font-size:20px;color:var(--rosa2);padding:4px 10px 14px;display:flex;align-items:center;gap:8px}
+ .side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;font-weight:700;color:var(--mut)}
+ .side a:hover{background:var(--bg)}
+ .side a.on{background:var(--rosa-c);color:var(--rosa2)}
+ .bottom{display:none}.main{padding:28px 32px 40px}
+}
+.demo-bar{background:var(--lilas);color:#fff;padding:8px 12px;border-radius:12px;margin-bottom:12px;font-weight:700;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.demo-bar button{background:#fff;color:var(--lilas);border:0;border-radius:10px;padding:5px 10px;font-weight:800}
+.hero{background:linear-gradient(135deg,var(--rosa),#FF8FB1 60%,var(--sol));color:#fff;border-radius:var(--r);padding:18px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;box-shadow:var(--sh)}
+.hero h1{font-size:26px}.hero p{opacity:.95;font-weight:600}
+.pghead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pghead p{color:var(--mut);font-size:13px}
+.btn{background:var(--rosa);color:#fff;border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(242,92,138,.3)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--rosa2);border:1.5px solid var(--rosa-c);box-shadow:none}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:11px}
+.btn.lil{background:var(--lilas);box-shadow:0 4px 12px rgba(142,108,239,.3)}
+.btn.tq{background:var(--turq);box-shadow:0 4px 12px rgba(31,181,166,.3)}
+.btn.bad{background:var(--bad);box-shadow:none}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:12px}
+.grid{display:grid;gap:10px}
+.k{grid-template-columns:repeat(2,1fr)}
+.grid2{display:grid;gap:12px}
+@media(min-width:760px){.k{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:1fr 1fr}.cards{grid-template-columns:repeat(3,1fr)!important}}
+.kpi{background:#fff;border-radius:16px;padding:12px;border:1px solid var(--line);box-shadow:var(--sh)}
+.kpi small{color:var(--mut);font-weight:700;font-size:12px;display:block}
+.kpi b{font-family:'Fredoka';font-size:21px;display:block;margin:2px 0}
+.kpi span{font-size:12px;color:var(--mut)}
+.kpi.rosa{background:var(--rosa-c)}.kpi.lil{background:var(--lilas-c)}.kpi.tq{background:var(--turq-c)}.kpi.sol{background:var(--sol-c)}
+.quick{display:flex;gap:8px;overflow:auto;margin:12px 0;padding-bottom:4px}
+.quick .btn{white-space:nowrap}
+.chips{display:flex;gap:6px;overflow:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--mut)}
+.chip.on{background:var(--rosa);color:#fff;border-color:var(--rosa)}
+.badge{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800}
+.badge.ok{background:#D9F5E8;color:#0E7A4F}.badge.warn{background:#FFF0C7;color:#9A6A00}.badge.bad{background:#FFE0E3;color:#B52B3A}.badge.mut{background:var(--lilas-c);color:#5B3FC4}.badge.rosa{background:var(--rosa-c);color:var(--rosa2)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;overflow:hidden;text-overflow:ellipsis}
+.item .t small{color:var(--mut);display:block}
+.item .v{text-align:right;font-weight:800;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.rc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:4px}
+.rc b{font-size:13.5px;line-height:1.2}.rc small{color:var(--mut);font-size:12px}
+.rc:active{transform:scale(.98)}
+.sab{display:flex;gap:12px;align-items:center}
+.sab .t{flex:1;min-width:0}
+.muted{color:var(--mut)}
+.alerta{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;margin-bottom:6px;font-size:13.5px;font-weight:600}
+.alerta.warn{background:var(--sol-c)}.alerta.bad{background:#FFE6E9}.alerta.ok{background:var(--turq-c)}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--rosa);box-shadow:0 0 0 3px var(--rosa-c)}
+input[type=color]{padding:2px;height:42px}
+input[type=checkbox]{width:auto}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:12.5px;font-weight:800;color:var(--mut);margin-bottom:3px}
+label.ck{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0 10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.search{margin-bottom:8px}
+.modal{position:fixed;inset:0;background:rgba(74,44,61,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:24px}}
+.sh-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+.sh-b{padding:8px 16px 12px;overflow:auto}
+.sh-f{display:flex;gap:8px;justify-content:flex-end;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.x{border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;font-weight:800;color:var(--mut);flex:none}
+.lin{display:grid;grid-template-columns:1fr 62px 84px 32px;gap:6px;margin-bottom:6px}
+.ing{position:relative;background:var(--bg);border-radius:14px;padding:10px;margin-bottom:8px}
+.ing>input{margin-bottom:6px;padding-right:44px;font-weight:700}
+.ing .x{position:absolute;top:10px;right:10px}
+.r3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.r3 label{font-size:11px;font-weight:800;color:var(--mut)}
+.r3 input,.r3 select{padding:7px 6px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mut);font-size:12px;padding:6px 4px;border-bottom:1.5px solid var(--line)}
+td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+td.n,th.n{text-align:right}
+.tot{display:flex;justify-content:space-between;padding:6px 0;font-weight:700}
+.tot.big{font-family:'Fredoka';font-size:19px;color:var(--rosa2);border-top:2px solid var(--line);margin-top:4px;padding-top:10px}
+.prep li{margin:0 0 6px 18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;z-index:99;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:up .2s}
+.empty{text-align:center;padding:26px 10px;color:var(--mut)}
+.empty .big{font-size:42px}
+.steps{counter-reset:s;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-weight:600}
+.steps li:before{content:counter(s);background:var(--rosa);color:#fff;font-family:'Fredoka';border-radius:50%;width:24px;height:24px;display:grid;place-items:center;flex:none;font-size:13px}
+.guia h3{display:flex;gap:8px;align-items:center}
+.guia ul{margin-left:18px}.guia li{margin-bottom:4px}
+canvas{max-height:250px}
+.mais{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 0}
+.mais a{background:var(--bg);border-radius:16px;padding:14px 6px;text-align:center;font-weight:800;font-size:13px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.mais a span{font-size:26px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <main class="main"><div id="demo"></div><div id="view"></div></main>
+</div>
+<nav class="bottom" id="bottom"></nav>
+<datalist id="dl-ing"></datalist>
+
+<script>
+'use strict';
+/* =====================================================================
+   GELADINHO LUCRATIVO · RendaPrática
+   HTML + CSS + JS puro · IndexedDB · Chart.js · sem servidor
+   Dados reais e de demonstração ficam em bancos separados.
+   ---------------------------------------------------------------------
+   Integração futura com a Hotmart (Club / webhook): faça a validação do
+   acesso em um servidor ou função própria e NUNCA coloque segredos neste
+   arquivo. Aqui fica apenas o "gancho" para ligar o bloqueio depois.
+   ===================================================================== */
+const ACESSO = { ativo: false /* quando true, exigir token validado pelo seu servidor */ };
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const R$ = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const N = (v, d = 0) => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: d });
+const num = v => parseFloat(v) || 0;
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); };
+const hoje = () => iso(new Date());
+const addDias = (n, d = new Date()) => { const x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
+const fdata = s => s ? s.split('-').reverse().join('/') : '';
+const chave = d => d ? d.slice(0, 7) : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const arred = p => Math.ceil(p * 2) / 2;
+const mesLabel = k => { const [a, m] = k.split('-'); return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m - 1] + '/' + a.slice(2); };
+function ultimosMeses(n) { const r = [], d = new Date(); for (let i = n - 1; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); r.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } return r; }
+
+/* ---------- catálogo: insumos de referência [embalagem, unidade, preço R$] (valores aproximados: ajuste aos seus) ---------- */
+const ING = {
+  'Leite condensado': [395, 'g', 7.5], 'Creme de leite': [200, 'g', 3.8], 'Leite integral': [1000, 'ml', 5.2], 'Leite em pó': [400, 'g', 26],
+  'Amido de milho': [200, 'g', 4.5], 'Açúcar': [1000, 'g', 5], 'Água': [1000, 'ml', 0.1], 'Creme de avelã': [350, 'g', 24],
+  'Morango': [1000, 'g', 16], 'Polpa de maracujá': [1000, 'g', 20], 'Polpa de manga': [1000, 'g', 14], 'Polpa de abacaxi': [1000, 'g', 12],
+  'Polpa de açaí': [1000, 'g', 26], 'Polpa de goiaba': [1000, 'g', 13], 'Polpa de cajá': [1000, 'g', 18], 'Polpa de frutas vermelhas': [1000, 'g', 28],
+  'Leite de coco': [200, 'ml', 4.5], 'Coco ralado': [100, 'g', 4.5], 'Paçoca': [1000, 'g', 30], 'Bolacha recheada': [130, 'g', 3.5],
+  'Ovomaltine': [200, 'g', 18], 'Chocolate em pó 50%': [200, 'g', 12], 'Cacau em pó 100%': [100, 'g', 14], 'Chocolate meio amargo': [1000, 'g', 48],
+  'Chocolate branco': [1000, 'g', 50], 'Doce de leite': [400, 'g', 10], 'Cream cheese': [150, 'g', 8], 'Goiabada': [300, 'g', 6],
+  'Suco de limão': [500, 'ml', 8], 'Suco de limão siciliano': [250, 'ml', 12], 'Hortelã': [50, 'g', 4], 'Café solúvel': [100, 'g', 16],
+  'Canela em pó': [30, 'g', 4], 'Semente de chia': [200, 'g', 10], 'Adoçante culinário': [250, 'g', 20], 'Melancia': [1000, 'g', 4],
+  'Kiwi': [1000, 'g', 18], 'Suco de uva integral': [1000, 'ml', 14], 'Gelatina sem sabor': [24, 'g', 4.5], 'Essência de baunilha': [30, 'ml', 8],
+  'Ovo': [12, 'un', 16], 'Cenoura': [1000, 'g', 6], 'Amendoim torrado': [500, 'g', 14], 'Biscoito maisena': [400, 'g', 7],
+  'Geleia de morango': [320, 'g', 11], 'Banana': [1000, 'g', 6], 'Granulado': [150, 'g', 6], 'Milho verde': [170, 'g', 4.2]
+};
+const CATS = { C: 'Cremosos', F: 'Frutas', D: 'Chocolate e Doces', P: 'Premium Recheados', Z: 'Fit / sem açúcar', S: 'Festa e Sazonais' };
+const CAT_COR = { C: '#FFC85C', F: '#F25C8A', D: '#8B5A3C', P: '#8E6CEF', Z: '#1FB5A6', S: '#E8704A' };
+const PREPARO = {
+  base: ['Higienize mãos, bancada, panela, liquidificador e utensílios antes de começar.',
+    'Numa panela, misture os ingredientes de base (leite, leite condensado, creme de leite, leite em pó, amido, chocolate). Leve ao fogo baixo mexendo sem parar por 5 a 8 minutos, até começar a engrossar. Não deixe ferver forte.',
+    'Desligue e deixe amornar. Bata no liquidificador junto com os ingredientes frios da receita (frutas, polpas, geleias, bolachas, doce de leite, etc.).',
+    'Prove: o doce diminui depois de gelado, então a mistura pode ficar um pouco mais doce. Coe se houver sementes ou grumos.',
+    'Deixe esfriar por completo e encha os saquinhos de 80 ml com funil ou bisnaga, deixando 2 cm de folga. Feche com nó firme ou seladora.',
+    'Congele em pé, sem encostar um no outro, por 6 a 8 horas.', 'Etiquete com sabor, data de fabricação e validade.'],
+  fruta: ['Higienize mãos, bancada e utensílios. Lave e higienize as frutas conforme as boas práticas de manipulação.',
+    'Bata no liquidificador a fruta/polpa com água, açúcar (e leite condensado, quando houver) por 1 a 2 minutos.',
+    'Coe para tirar sementes e fibras. Prove e deixe levemente mais doce, pois o gelado atenua o açúcar.',
+    'Encha os saquinhos de 80 ml deixando 2 cm de folga e feche bem.',
+    'Congele em pé por 6 a 8 horas.', 'Etiquete com sabor, data de fabricação e validade.'],
+  fit: ['Higienize mãos, bancada e utensílios.', 'Bata todos os ingredientes no liquidificador por 2 minutos. O adoçante dissolve melhor se for batido por último.',
+    'Prove e ajuste o adoçante aos poucos. Coe se necessário.', 'Encha os saquinhos de 80 ml, deixando 2 cm de folga, e feche bem.',
+    'Congele em pé por 6 a 8 horas.', 'Etiquete com sabor, data e validade. Esta linha é "sem açúcar adicionado": confira sempre os rótulos dos ingredientes antes de anunciar.']
+};
+/* [nome, categoria, rendimento (saquinhos de 80 ml), cor, ingredientes "nome:qtd;...", dica] */
+const RAW = [
+ ['Ninho Cremoso','C',14,'#FFE8B0','Leite condensado:395;Creme de leite:200;Leite integral:500;Leite em pó:120;Amido de milho:20;Essência de baunilha:5','O clássico campeão de vendas. Finalize com um fio de leite condensado dentro do saquinho para dar brilho.'],
+ ['Ninho com Nutella','C',14,'#C98A5E','Leite condensado:395;Creme de leite:200;Leite integral:500;Leite em pó:100;Amido de milho:20;Creme de avelã:150','Bata metade do creme de avelã com a base e, ao envasar, faça ondas com o restante dentro do saquinho.'],
+ ['Ninho com Morango','C',15,'#F7A8B8','Leite condensado:395;Creme de leite:200;Leite integral:450;Leite em pó:100;Amido de milho:20;Morango:250','Reserve alguns pedaços de morango picados para colocar no fundo do saquinho.'],
+ ['Maracujá Cremoso','C',12,'#FFD23F','Polpa de maracujá:250;Leite condensado:395;Creme de leite:200;Água:300','Bata a polpa por último, em pulsos rápidos, para não amargar as sementes. Coe antes de envasar.'],
+ ['Coco Cremoso','C',14,'#F4F1EA','Leite condensado:395;Leite de coco:400;Leite integral:300;Coco ralado:60;Amido de milho:20','Toste metade do coco ralado em frigideira seca para dar aroma e colocar por cima da mistura.'],
+ ['Doce de Leite com Coco','C',15,'#D99A4E','Doce de leite:400;Leite integral:600;Creme de leite:200;Coco ralado:50;Amido de milho:20','Dissolva o doce de leite no leite morno antes de bater, para não formar grumos.'],
+ ['Paçoca Cremosa','C',14,'#D9A66B','Leite condensado:395;Creme de leite:200;Leite integral:500;Paçoca:150;Amido de milho:20','Reserve 30 g de paçoca esfarelada para misturar sem bater e deixar crocância.'],
+ ['Cookies and Cream','C',14,'#CFC6C0','Leite condensado:395;Creme de leite:200;Leite integral:500;Bolacha recheada:260;Amido de milho:15','Bata metade das bolachas com a base e misture o restante em pedaços ao envasar.'],
+ ['Ovomaltine Crocante','C',14,'#E0A040','Leite condensado:395;Creme de leite:200;Leite integral:500;Ovomaltine:150;Amido de milho:20','Misture o crocante só no final e sem bater, para manter a textura.'],
+ ['Pudim de Leite','C',13,'#E8B04B','Leite condensado:395;Creme de leite:200;Leite integral:500;Ovo:3;Essência de baunilha:5;Açúcar:100','Esta receita leva ovos: cozinhe a base em fogo baixo até "napar" a colher. Faça uma calda de caramelo com o açúcar e coloque no fundo do saquinho.'],
+ ['Churros Cremoso','C',14,'#E2A55A','Doce de leite:300;Leite integral:600;Creme de leite:200;Canela em pó:5;Açúcar:40;Amido de milho:20','Polvilhe canela com açúcar por cima na hora de servir.'],
+ ['Cheesecake de Goiabada','C',14,'#F2A0A0','Cream cheese:300;Leite integral:500;Leite condensado:395;Creme de leite:100;Goiabada:150','Derreta a goiabada com um pouco de leite e adicione ao final em ondas.'],
+ ['Beijinho','C',14,'#F8F4EA','Leite condensado:395;Creme de leite:200;Leite integral:450;Coco ralado:80;Amido de milho:20','Decore com coco ralado na hora da venda.'],
+ ['Brigadeiro','C',14,'#6B3E2E','Leite condensado:395;Creme de leite:200;Leite integral:450;Chocolate em pó 50%:70;Granulado:40;Amido de milho:20','Coloque um pouco de granulado no fundo do saquinho: aparece na foto.'],
+ ['Capuccino','C',14,'#A47551','Leite condensado:395;Creme de leite:200;Leite integral:500;Café solúvel:12;Chocolate em pó 50%:30;Canela em pó:2;Amido de milho:20','Dissolva o café em um pouco de leite quente antes de misturar.'],
+ ['Morango','F',13,'#F25C7A','Morango:500;Leite condensado:395;Água:400;Suco de limão:20','O limão realça o sabor do morango e evita que a cor escureça.'],
+ ['Manga','F',12,'#FFB347','Polpa de manga:450;Água:350;Açúcar:120','Escolha polpa bem madura. Se quiser cremoso, troque 100 g de açúcar por 200 g de leite condensado.'],
+ ['Abacaxi com Hortelã','F',12,'#F7E26B','Polpa de abacaxi:500;Água:400;Açúcar:130;Hortelã:8','Bata a hortelã em pulsos curtos. Em excesso, deixa o sabor amargo.'],
+ ['Uva','F',11,'#6D3B8E','Suco de uva integral:800;Açúcar:60;Suco de limão:20','Suco integral sem adição de açúcar dá o melhor sabor.'],
+ ['Melancia com Limão','F',12,'#FF6B81','Melancia:700;Suco de limão:40;Açúcar:60;Água:100','Retire as sementes e coe: melancia solta muita água, então a receita é mais concentrada.'],
+ ['Limão Siciliano Cremoso','F',12,'#F6F08A','Leite condensado:395;Creme de leite:200;Suco de limão siciliano:100;Leite integral:300','Misture o suco por último e aos poucos. Ele engrossa a mistura.'],
+ ['Açaí Cremoso','F',13,'#4B2A5F','Polpa de açaí:400;Leite condensado:395;Água:400;Banana:150','A banana dá cremosidade. Congele em pé para não vazar.'],
+ ['Goiaba Cremosa','F',13,'#F08A8A','Polpa de goiaba:400;Leite condensado:395;Creme de leite:200;Água:250','Coe bem: as sementes da goiaba são duras.'],
+ ['Cajá','F',12,'#F5C542','Polpa de cajá:450;Água:400;Açúcar:140','Sabor regional que se diferencia da concorrência.'],
+ ['Kiwi com Limão','F',11,'#9BD36A','Kiwi:500;Água:300;Açúcar:130;Suco de limão:30','Bata rápido e coe: as sementes pretas ficam desagradáveis quando trituradas.'],
+ ['Frutas Vermelhas','F',12,'#B2213F','Polpa de frutas vermelhas:450;Água:350;Açúcar:130;Suco de limão:20','Ótimo para fotos pela cor intensa.'],
+ ['Banana Caramelada','F',12,'#F3D98B','Banana:400;Leite integral:400;Leite condensado:200;Canela em pó:3','Doure a banana em fogo baixo com um pouco de açúcar antes de bater, para dar o toque caramelado.'],
+ ['Chocolate Belga','D',14,'#4A2C20','Leite integral:600;Chocolate meio amargo:200;Leite condensado:200;Creme de leite:200;Amido de milho:20','Derreta o chocolate dentro da base quente, mexendo bem.'],
+ ['Chocolate Branco com Morango','D',14,'#F4D5DC','Leite integral:600;Chocolate branco:200;Creme de leite:200;Leite condensado:200;Morango:200','Derreta o chocolate branco na base e adicione o morango batido por último.'],
+ ['Prestígio','D',14,'#5A3A2A','Leite integral:500;Leite condensado:395;Creme de leite:200;Chocolate meio amargo:100;Coco ralado:80;Amido de milho:20','Deixe o coco ralado em pedaços para lembrar o bombom.'],
+ ['Avelã Crocante','D',14,'#A66A3F','Creme de avelã:200;Leite integral:600;Leite condensado:395;Creme de leite:200;Amido de milho:20','Misture amendoim triturado ou biscoito no fundo do saquinho para dar crocância.'],
+ ['Torta de Limão','D',12,'#E9F08A','Leite condensado:395;Creme de leite:200;Suco de limão:80;Leite integral:300;Biscoito maisena:100','Triture o biscoito grosseiramente e coloque no fundo do saquinho como base da torta.'],
+ ['Bolo de Cenoura com Chocolate','D',14,'#F28C28','Cenoura:250;Leite integral:500;Leite condensado:395;Açúcar:60;Chocolate meio amargo:100','Cozinhe a cenoura até ficar bem macia e bata com o leite. Cubra com ganache de chocolate no fundo.'],
+ ['Brigadeiro Branco','D',14,'#F7EBD0','Leite condensado:395;Creme de leite:200;Leite integral:450;Chocolate branco:100;Granulado:30;Amido de milho:20','Use granulado colorido: público infantil adora.'],
+ ['Ninho com Geleia de Morango','P',14,'#F4C6D0','Leite condensado:395;Creme de leite:200;Leite integral:500;Leite em pó:120;Amido de milho:20;Geleia de morango:150','Coloque a geleia no fundo do saquinho antes da base. Ao abrir, ela é a surpresa.'],
+ ['Brigadeiro Recheado','P',14,'#5A3A2A','Leite condensado:395;Creme de leite:200;Leite integral:450;Chocolate em pó 50%:70;Doce de leite:120;Amido de milho:20','Recheie com doce de leite usando uma bisnaga no centro do saquinho.'],
+ ['Romeu e Julieta','P',14,'#F29CA3','Cream cheese:200;Leite condensado:395;Creme de leite:200;Leite integral:400;Goiabada:150','Pique parte da goiabada em cubinhos e coloque no fundo.'],
+ ['Mousse de Maracujá Premium','P',12,'#FFC83D','Leite condensado:395;Creme de leite:400;Polpa de maracujá:250;Gelatina sem sabor:12','Hidrate a gelatina conforme a embalagem, dissolva em banho-maria e misture à base morna.'],
+ ['Morango do Amor','P',14,'#F26B8A','Leite condensado:395;Creme de leite:200;Leite integral:450;Morango:300;Geleia de morango:100','Ótimo para o Dia dos Namorados. Venda em caixinha para presente.'],
+ ['Pavê de Chocolate','P',14,'#7A4B35','Leite integral:500;Leite condensado:395;Creme de leite:200;Biscoito maisena:120;Chocolate em pó 50%:60','Quebre o biscoito maisena e misture no final, sem bater.'],
+ ['Morango Fit','Z',11,'#F47C93','Morango:500;Leite de coco:200;Água:400;Adoçante culinário:30','Ajuste o adoçante aos poucos: o morango varia de doçura.'],
+ ['Cacau Fit','Z',11,'#5A3A2A','Leite de coco:400;Água:500;Cacau em pó 100%:40;Adoçante culinário:40;Semente de chia:10','Dissolva o cacau em um pouco de água morna antes de bater para não empelotar.'],
+ ['Coco com Chia','Z',11,'#EFEBE0','Leite de coco:400;Água:500;Coco ralado:40;Semente de chia:20;Adoçante culinário:30','Deixe a chia hidratar 10 minutos na mistura antes de envasar.'],
+ ['Maracujá sem Açúcar Adicionado','Z',11,'#FFD23F','Polpa de maracujá:300;Água:600;Adoçante culinário:50','Prove: o maracujá varia de acidez e pede mais ou menos adoçante.'],
+ ['Pé de Moleque','S',14,'#B97A44','Leite integral:500;Leite condensado:395;Creme de leite:200;Amendoim torrado:120;Paçoca:80','Para festa junina. Informe amendoim como alérgeno no rótulo.'],
+ ['Rabanada de Natal','S',14,'#E8C07A','Leite integral:600;Leite condensado:395;Creme de leite:200;Canela em pó:4;Essência de baunilha:5;Biscoito maisena:100','Sabor sazonal de fim de ano. Combine em kit presente.'],
+ ['Piña Colada sem Álcool','S',12,'#F8EDB0','Polpa de abacaxi:300;Leite de coco:200;Leite condensado:395;Água:200','Verão! Venda como sabor da estação.'],
+ ['Pamonha','S',14,'#F5E27A','Milho verde:400;Leite integral:400;Leite condensado:395;Creme de leite:200;Amido de milho:20','Bata o milho com o leite e coe bem. Para festa junina.']
+];
+const RECEITAS = RAW.map(([n, c, rend, cor, ing, dica]) => ({
+  n, c, rend, cor, dica,
+  ing: ing.split(';').map(s => { const [nome, q] = s.split(':'); return [nome, +q]; }),
+  prep: c === 'F' ? PREPARO.fruta : c === 'Z' ? PREPARO.fit : PREPARO.base
+}));
+const CATS_DESP = ['Ingredientes / insumos', 'Embalagens e etiquetas', 'Gás', 'Energia elétrica', 'Água', 'Freezer e equipamentos', 'Entregas e frete', 'Divulgação e marketing', 'Taxas de maquininha / app', 'Mão de obra', 'Aluguel / espaço', 'Manutenção', 'Impostos / MEI', 'Outras despesas'];
+const PAGS = ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito', 'Combinar depois'];
+
+/* ---------- banco de dados (IndexedDB) ---------- */
+const STORES = ['sabores', 'insumos', 'movs', 'producoes', 'vendas', 'despesas', 'config'];
+let DB; const S = {}; let CH = [];
+const modo = () => localStorage.getItem('rp_geladinho_modo') || 'real';
+function abrirDB() {
+  return new Promise((ok, err) => {
+    const r = indexedDB.open('rp_geladinho_' + modo(), 1);
+    r.onupgradeneeded = e => { STORES.forEach(s => { if (!e.target.result.objectStoreNames.contains(s)) e.target.result.createObjectStore(s, { keyPath: 'id' }); }); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error);
+  });
+}
+const tx = (st, m = 'readonly') => DB.transaction(st, m).objectStore(st);
+const req = r => new Promise((ok, err) => { r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error); });
+async function carregar() { for (const s of STORES) S[s] = await req(tx(s).getAll()); }
+async function salvar(st, o) { if (!o.id) o.id = uid(); await req(tx(st, 'readwrite').put(o)); S[st] = await req(tx(st).getAll()); return o; }
+async function remover(st, id) { await req(tx(st, 'readwrite').delete(id)); S[st] = await req(tx(st).getAll()); }
+async function limparStore(st) { await req(tx(st, 'readwrite').clear()); S[st] = []; }
+const CFG0 = { id: 'cfg', negocio: 'Meu Geladinho Gourmet', valorHora: 12, indireto: 8, embalagem: 0.30, margem: 50, tempoLote: 40 };
+const cfg = () => Object.assign({}, CFG0, (S.config || []).find(c => c.id === 'cfg') || {});
+
+/* ---------- interface: toast, modal, formulários, ilustração ---------- */
+function toast(m) { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function fecharModal() { $('#modal')?.remove(); }
+function abrirModal({ titulo, corpo, salvar: onSave, rotulo = 'Salvar' }) {
+  fecharModal();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<div class="sheet"><div class="sh-h"><h3>${titulo}</h3><button class="x" data-x>✕</button></div><div class="sh-b">${corpo}</div>${onSave ? `<div class="sh-f"><button class="btn ghost" data-x>Cancelar</button><button class="btn" id="m-ok">${rotulo}</button></div>` : ''}</div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m || e.target.dataset.x !== undefined) fecharModal(); });
+  if (onSave) $('#m-ok', m).onclick = async () => { try { if (await onSave(m) !== false) fecharModal(); } catch (e) { console.error(e); toast('Erro ao salvar: ' + e.message); } };
+  return m;
+}
+const F = (l, n, v = '', t = 'text', a = '') => `<label class="f"><span>${l}</span><input name="${n}" type="${t}" value="${esc(v)}" ${t === 'number' ? 'step="any" inputmode="decimal"' : ''} ${a}></label>`;
+const SEL = (l, n, ops, v = '') => `<label class="f"><span>${l}</span><select name="${n}">${ops.map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(txt)}</option>`; }).join('')}</select></label>`;
+const val = (m, n) => m.querySelector(`[name="${n}"]`)?.value ?? '';
+function gel(cor = '#F25C8A', t = 56) {
+  return `<svg viewBox="0 0 64 80" width="${t}" height="${t * 1.25}" aria-hidden="true"><path d="M22 4h20l-3 12H25z" fill="${cor}" opacity=".55"/><path d="M26 16h12c10 0 17 8 17 20v28c0 8-6 13-14 13H23c-8 0-14-5-14-13V36c0-12 7-20 17-20z" fill="${cor}"/><path d="M17 38c0-6 4-10 8-11" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".65"/><rect x="24" y="12" width="16" height="6" rx="3" fill="#fff" opacity=".85"/></svg>`;
+}
+const kpi = (l, v, s = '', c = '') => `<div class="kpi ${c}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
+const vazio = (emoji, t, btn = '') => `<div class="empty"><div class="big">${emoji}</div><p>${t}</p>${btn}</div>`;
+function chart(id, conf) { if (!window.Chart || !$(id)) return; Chart.defaults.font.family = 'Nunito'; CH.push(new Chart($(id), conf)); }
+function baixar(nome, txt, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const dec = n => String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
+function csv(nome, cab, linhas) { const e = v => { v = String(v ?? ''); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; baixar(nome, '\ufeff' + [cab, ...linhas].map(l => l.map(e).join(';')).join('\r\n'), 'text/csv;charset=utf-8'); }
+
+/* ---------- regras de negócio ---------- */
+function prontos(id) {
+  return sum(S.producoes.filter(x => x.saborId === id), x => x.qtd) - sum(S.vendas.filter(x => x.saborId === id && x.entrega === 'entregue'), x => x.qtd);
+}
+const reservado = id => sum(S.vendas.filter(x => x.saborId === id && x.entrega === 'encomenda'), x => x.qtd);
+function precoUn(nome) { // preço por unidade-base (g, ml ou un): estoque do usuário primeiro, depois referência
+  const ins = S.insumos.find(i => i.nome.toLowerCase() === nome.toLowerCase());
+  if (ins && ins.custoUn > 0) return { pu: ins.custoUn, origem: 'estoque' };
+  const r = ING[nome]; return r ? { pu: r[2] / r[0], origem: 'referência' } : { pu: 0, origem: 'sem preço' };
+}
+function calcular(itens, p) { // itens: [{qtd, pu}]
+  const insumos = sum(itens, i => i.qtd * i.pu), emb = p.emb * p.rend, mo = (p.minutos / 60) * p.valorHora, ind = insumos * p.indireto / 100;
+  const total = insumos + emb + mo + ind; return { insumos, emb, mo, ind, total, un: p.rend > 0 ? total / p.rend : 0 };
+}
+function custoReceita(r) {
+  const c = cfg(), itens = r.ing.map(([nome, qtd]) => { const p = precoUn(nome); return { nome, qtd, un: ING[nome][1], pu: p.pu, origem: p.origem, custo: qtd * p.pu }; });
+  return { itens, ...calcular(itens, { rend: r.rend, minutos: c.tempoLote, emb: c.embalagem, valorHora: c.valorHora, indireto: c.indireto }) };
+}
+const sugerido = (custo, m) => arred(custo / (1 - Math.min(m, 90) / 100));
+
+/* ---------- navegação ---------- */
+const NAV = [['inicio', '🏠', 'Início'], ['vendas', '🧾', 'Vendas'], ['producao', '🧊', 'Produção'], ['estoque', '📦', 'Estoque'], ['sabores', '🍓', 'Sabores'], ['receitas', '📖', 'Receitas'], ['calc', '🧮', 'Calculadora'], ['despesas', '💸', 'Despesas'], ['relatorios', '📊', 'Relatórios'], ['guia', '💡', 'Guia'], ['backup', '⚙️', 'Ajustes e backup']];
+function montarNav() {
+  $('#side').innerHTML = `<div class="brand">${gel('#F25C8A', 22)} Geladinho<br>Lucrativo</div>` + NAV.map(([id, i, l]) => `<a href="#/${id}" data-n="${id}"><span>${i}</span>${l}</a>`).join('');
+  const fixos = NAV.slice(0, 4);
+  $('#bottom').innerHTML = fixos.map(([id, i, l]) => `<a href="#/${id}" data-n="${id}"><span class="ic">${i}</span>${l}</a>`).join('') + `<button id="bt-mais"><span class="ic">☰</span>Mais</button>`;
+  $('#bt-mais').onclick = () => abrirModal({ titulo: 'Menu', corpo: `<div class="mais">${NAV.slice(4).map(([id, i, l]) => `<a href="#/${id}"><span>${i}</span>${l.replace('Ajustes e backup', 'Ajustes')}</a>`).join('')}</div>` });
+}
+const ROTAS = {};
+function render() {
+  fecharModal(); CH.forEach(c => c.destroy()); CH = [];
+  const r = (location.hash || '#/inicio').slice(2).split('?')[0]; const id = ROTAS[r] ? r : 'inicio';
+  $$('[data-n]').forEach(a => a.classList.toggle('on', a.dataset.n === id));
+  $('#demo').innerHTML = modo() === 'demo' ? `<div class="demo-bar"><span>🧪 Modo demonstração: seus dados reais não são afetados.</span><button data-act="real">Sair</button></div>` : '';
+  ROTAS[id](); window.scrollTo(0, 0);
+}
+const refrescar = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+
+/* ---------- ações (delegação de eventos) ---------- */
+const AC = {};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const f = AC[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset.id, b); } });
+async function confirmar(msg) { return window.confirm(msg); }
+
+/* =====================  INÍCIO  ===================== */
+ROTAS.inicio = () => {
+  const c = cfg(), mk = hoje().slice(0, 7), vm = S.vendas.filter(x => chave(x.data) === mk);
+  const rec = sum(vm.filter(x => x.pago), x => x.qtd * x.preco), areceber = sum(S.vendas.filter(x => !x.pago), x => x.qtd * x.preco);
+  const desp = sum(S.despesas.filter(x => chave(x.data) === mk), x => x.valor), vendidos = sum(vm, x => x.qtd);
+  const estoque = sum(S.sabores, s => Math.max(0, prontos(s.id))), enc = S.vendas.filter(x => x.entrega === 'encomenda');
+  const baixos = S.insumos.filter(i => i.min > 0 && i.qtd <= i.min), vencendo = S.insumos.filter(i => i.validade && i.validade <= addDias(7) && i.qtd > 0);
+  const hoje_ = enc.filter(x => x.dataEntrega && x.dataEntrega <= hoje());
+  const alertas = [
+    ...hoje_.map(x => `<div class="alerta bad">📦 Encomenda de ${esc(x.cliente || 'cliente')}: ${x.qtd}× ${esc(x.saborNome)} ${x.dataEntrega < hoje() ? 'atrasada' : 'para hoje'}</div>`),
+    ...baixos.map(i => `<div class="alerta warn">⚠️ Estoque baixo: ${esc(i.nome)} (${N(i.qtd, 1)} ${i.un})</div>`),
+    ...vencendo.map(i => `<div class="alerta ${i.validade < hoje() ? 'bad' : 'warn'}">⏳ ${esc(i.nome)} ${i.validade < hoje() ? 'venceu' : 'vence'} em ${fdata(i.validade)}</div>`),
+    ...S.sabores.filter(s => prontos(s.id) <= 0 && reservado(s.id) > 0).map(s => `<div class="alerta warn">🧊 ${esc(s.nome)}: há encomendas e o estoque pronto está zerado. Hora de produzir.</div>`)
+  ].slice(0, 8).join('');
+  const onboarding = !S.sabores.length ? `<div class="card"><h3>🍧 Comece em 4 passos</h3><ol class="steps"><li>Escolha um sabor na aba <b>Receitas</b> e toque em “Criar sabor”.</li><li>Use a <b>Calculadora</b> para acertar o preço com sua margem de lucro.</li><li>Registre sua <b>Produção</b> e controle o <b>Estoque</b>.</li><li>Lance cada <b>Venda</b> e acompanhe o lucro aqui.</li></ol><div class="acts"><a class="btn" href="#/receitas">Ver receitas</a><button class="btn ghost" data-act="demo">Ver com dados de demonstração</button></div></div>` : '';
+  $('#view').innerHTML = `
+  <section class="hero"><div><h1>Olá! 🍧</h1><p>${esc(c.negocio)} · ${fdata(hoje())}</p></div>${gel('#fff', 44)}</section>
+  ${onboarding}
+  <div class="grid k">
+    ${kpi('Recebido no mês', R$(rec), N(vendidos) + ' geladinhos vendidos', 'rosa')}
+    ${kpi('Despesas no mês', R$(desp), 'Resultado: ' + R$(rec - desp), 'sol')}
+    ${kpi('A receber', R$(areceber), enc.length + ' encomenda(s) pendente(s)', 'lil')}
+    ${kpi('Prontos no freezer', N(estoque), baixos.length + ' insumo(s) em falta', 'tq')}
+  </div>
+  <div class="quick"><button class="btn" data-act="novaVenda">+ Venda</button><button class="btn tq" data-act="novaProducao">+ Produção</button><button class="btn lil" data-act="novaDespesa">+ Despesa</button><a class="btn ghost" href="#/calc">🧮 Calculadora</a></div>
+  ${alertas ? `<div class="card"><h3>Atenção</h3>${alertas}</div>` : ''}
+  <div class="grid2"><div class="card"><h3>Recebido × despesas (6 meses)</h3><canvas id="g1"></canvas></div><div class="card"><h3>Sabores mais vendidos (mês)</h3>${vm.length ? '<canvas id="g2"></canvas>' : vazio('🍨', 'Sem vendas neste mês ainda.')}</div></div>`;
+  const ms = ultimosMeses(6);
+  chart('#g1', { type: 'bar', data: { labels: ms.map(mesLabel), datasets: [{ label: 'Recebido', data: ms.map(k => sum(S.vendas.filter(x => x.pago && chave(x.data) === k), x => x.qtd * x.preco)), backgroundColor: '#F25C8A', borderRadius: 8 }, { label: 'Despesas', data: ms.map(k => sum(S.despesas.filter(x => chave(x.data) === k), x => x.valor)), backgroundColor: '#FFC85C', borderRadius: 8 }] }, options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } } });
+  const por = {}; vm.forEach(x => por[x.saborNome] = (por[x.saborNome] || 0) + x.qtd);
+  const top = Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  if (top.length) chart('#g2', { type: 'doughnut', data: { labels: top.map(t => t[0]), datasets: [{ data: top.map(t => t[1]), backgroundColor: ['#F25C8A', '#8E6CEF', '#1FB5A6', '#FFC85C', '#E8704A', '#9BD36A'] }] }, options: { plugins: { legend: { position: 'bottom' } } } });
+};
+
+/* =====================  SABORES  ===================== */
+ROTAS.sabores = () => {
+  const lista = [...S.sabores].sort((a, b) => a.nome.localeCompare(b.nome));
+  $('#view').innerHTML = `<div class="pghead"><div><h2>🍓 Sabores</h2><p>Seu cardápio: custo, preço e margem de cada geladinho.</p></div><button class="btn" data-act="novoSabor">+ Novo sabor</button></div>
+  ${lista.length ? lista.map(s => { const m = s.preco > 0 ? (s.preco - s.custo) / s.preco * 100 : 0; return `<div class="card"><div class="sab">${gel(s.cor, 46)}<div class="t"><b>${esc(s.nome)}</b><small class="muted">${esc(CATS[s.cat] || s.cat)}</small><div>Custo <b>${R$(s.custo)}</b> · Preço <b>${R$(s.preco)}</b></div><span class="badge ${m >= 50 ? 'ok' : m >= 30 ? 'warn' : 'bad'}">Margem ${N(m, 0)}%</span> <span class="badge mut">${N(Math.max(0, prontos(s.id)))} prontos</span></div></div><div class="acts"><button class="btn ghost sm" data-act="editSabor" data-id="${s.id}">Editar</button><button class="btn ghost sm" data-act="delSabor" data-id="${s.id}">Excluir</button></div></div>`; }).join('')
+    : vazio('🍓', 'Nenhum sabor cadastrado ainda.', '<a class="btn" href="#/receitas">Escolher nas receitas</a>')}`;
+};
+function modalSabor(s = {}) {
+  const c = cfg();
+  const m = abrirModal({
+    titulo: s.id ? 'Editar sabor' : 'Novo sabor',
+    corpo: F('Nome do sabor', 'nome', s.nome || '') + SEL('Categoria', 'cat', Object.entries(CATS), s.cat || 'C') + F('Cor do saquinho', 'cor', s.cor || '#F25C8A', 'color') +
+      `<div class="row2">${F('Custo por unidade (R$)', 'custo', s.custo ?? '', 'number')}${F('Preço de venda (R$)', 'preco', s.preco ?? '', 'number')}</div>
+      <button type="button" class="btn ghost sm" id="sg">Sugerir preço (margem ${c.margem}%)</button><p class="muted" style="margin:8px 0">Dica: use a Calculadora para chegar a um custo realista.</p>` +
+      SEL('Receita vinculada (para baixar insumos na produção)', 'receita', [['', 'Nenhuma'], ...RECEITAS.map((r, i) => [i, r.n])], s.receita ?? ''),
+    salvar: async mm => {
+      const nome = val(mm, 'nome').trim(); if (!nome) { toast('Informe o nome.'); return false; }
+      const rc = val(mm, 'receita');
+      await salvar('sabores', { ...s, nome, cat: val(mm, 'cat'), cor: val(mm, 'cor'), custo: num(val(mm, 'custo')), preco: num(val(mm, 'preco')), receita: rc === '' ? null : +rc });
+      toast('Sabor salvo.'); refrescar();
+    }
+  });
+  $('#sg', m).onclick = () => { const cu = num(val(m, 'custo')); if (cu <= 0) return toast('Informe o custo primeiro.'); m.querySelector('[name=preco]').value = sugerido(cu, c.margem); };
+}
+Object.assign(AC, {
+  novoSabor: () => modalSabor(), editSabor: id => modalSabor(S.sabores.find(s => s.id === id)),
+  delSabor: async id => { if (await confirmar('Excluir este sabor? Vendas e produções antigas continuam no histórico.')) { await remover('sabores', id); refrescar(); } }
+});
+
+/* =====================  RECEITAS  ===================== */
+const RF = { cat: 'todas', q: '' };
+ROTAS.receitas = () => {
+  $('#view').innerHTML = `<div class="pghead"><div><h2>📖 Receitas</h2><p>${RECEITAS.length} receitas originais de geladinho gourmet, com custo estimado.</p></div></div>
+  <input class="search" id="rq" placeholder="Buscar receita ou ingrediente…" value="${esc(RF.q)}">
+  <div class="chips">${[['todas', 'Todas'], ...Object.entries(CATS)].map(([k, v]) => `<button class="chip ${RF.cat === k ? 'on' : ''}" data-act="rcat" data-id="${k}">${v}</button>`).join('')}</div><div id="rl"></div>`;
+  $('#rq').oninput = e => { RF.q = e.target.value; listaReceitas(); }; listaReceitas();
+};
+function listaReceitas() {
+  const q = RF.q.toLowerCase(), l = RECEITAS.map((r, i) => ({ r, i })).filter(({ r }) => (RF.cat === 'todas' || r.c === RF.cat) && (!q || r.n.toLowerCase().includes(q) || r.ing.some(g => g[0].toLowerCase().includes(q))));
+  $('#rl').innerHTML = l.length ? `<div class="cards">${l.map(({ r, i }) => { const c = custoReceita(r); return `<div class="rc" data-act="receita" data-id="${i}">${gel(r.cor, 50)}<b>${esc(r.n)}</b><small>Rende ${r.rend} · custo ≈ ${R$(c.un)}/un</small><span class="badge rosa">${CATS[r.c]}</span></div>`; }).join('')}</div>` : vazio('🔎', 'Nenhuma receita encontrada.');
+}
+AC.rcat = id => { RF.cat = id; ROTAS.receitas(); };
+AC.receita = i => {
+  const r = RECEITAS[+i], c = custoReceita(r);
+  abrirModal({
+    titulo: esc(r.n), corpo: `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">${gel(r.cor, 54)}<div><span class="badge rosa">${CATS[r.c]}</span><p>Rende <b>${r.rend}</b> geladinhos de 80 ml</p><p>Custo estimado: <b>${R$(c.un)}</b> por unidade</p><p class="muted">Preço sugerido (${cfg().margem}% de margem): <b>${R$(sugerido(c.un, cfg().margem))}</b></p></div></div>
+    <h3>Ingredientes</h3><table><tr><th>Item</th><th class="n">Qtd</th><th class="n">Custo</th></tr>${c.itens.map(i => `<tr><td>${esc(i.nome)}</td><td class="n">${N(i.qtd)} ${i.un}</td><td class="n">${R$(i.custo)}</td></tr>`).join('')}</table>
+    <p class="muted" style="margin:6px 0 12px;font-size:12.5px">Preços de referência aproximados. Ao cadastrar seus insumos no Estoque, o custo passa a usar o que você pagou de verdade.</p>
+    <h3>Modo de preparo</h3><ol class="prep">${r.prep.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+    <div class="alerta ok" style="margin-top:10px">💡 ${esc(r.dica)}</div>
+    <div class="acts"><button class="btn tq" data-act="calcDe" data-id="${i}">🧮 Calcular custo e preço</button><button class="btn" data-act="saborDe" data-id="${i}">🍓 Criar sabor</button></div>`
+  });
+};
+AC.saborDe = async i => {
+  const r = RECEITAS[+i], ex = S.sabores.find(s => s.receita === +i); if (ex) { fecharModal(); toast('Esse sabor já está no seu cardápio.'); location.hash = '#/sabores'; return; }
+  const c = custoReceita(r), custo = Math.round(c.un * 100) / 100;
+  await salvar('sabores', { nome: r.n, cat: r.c, cor: r.cor, custo, preco: sugerido(custo, cfg().margem), receita: +i });
+  fecharModal(); toast('Sabor criado! Ajuste custo e preço se quiser.'); location.hash = '#/sabores';
+};
+
+/* =====================  CALCULADORA  ===================== */
+let CALC = null;
+const calcNovo = () => ({ nome: '', rend: 14, minutos: cfg().tempoLote, emb: cfg().embalagem, margem: cfg().margem, preco: 0, itens: [{ nome: '', qtd: 0, un: 'g', pack: 0, preco: 0 }], receita: null });
+function calcPreencher(it, nome) {
+  const st = S.insumos.find(i => i.nome.toLowerCase() === nome.toLowerCase());
+  if (st && st.custoUn > 0) { it.un = st.un; it.pack = 100; it.preco = Math.round(st.custoUn * 100 * 100) / 100; }
+  else if (ING[nome]) { it.un = ING[nome][1]; it.pack = ING[nome][0]; it.preco = ING[nome][2]; }
+}
+ROTAS.calc = () => {
+  if (!CALC) CALC = calcNovo(); const c = CALC;
+  $('#dl-ing').innerHTML = Object.keys(ING).map(n => `<option value="${esc(n)}">`).join('') + S.insumos.map(i => `<option value="${esc(i.nome)}">`).join('');
+  $('#view').innerHTML = `<div class="pghead"><div><h2>🧮 Calculadora de custo e preço</h2><p>Descubra quanto custa cada geladinho e por quanto vender.</p></div><div class="acts"><button class="btn ghost sm" data-act="calcReceita">📖 Carregar receita</button><button class="btn ghost sm" data-act="calcLimpar">Limpar</button></div></div>
+  <div class="card"><div class="row2"><label class="f"><span>Nome do sabor</span><input data-c="nome" value="${esc(c.nome)}" placeholder="Ex.: Ninho com Nutella"></label><label class="f"><span>Rende (geladinhos)</span><input data-c="rend" type="number" inputmode="numeric" value="${c.rend}"></label></div>
+  <div class="row2"><label class="f"><span>Minutos de trabalho no lote</span><input data-c="minutos" type="number" inputmode="decimal" value="${c.minutos}"></label><label class="f"><span>Embalagem por unidade (R$)</span><input data-c="emb" type="number" step="any" inputmode="decimal" value="${c.emb}"></label></div></div>
+  <div class="card"><h3>Ingredientes do lote</h3><div id="calc-rows">${c.itens.map(linhaCalc).join('')}</div><button class="btn ghost sm" data-act="calcAdd">+ Ingrediente</button><p class="muted" style="margin-top:8px;font-size:12.5px">Informe a quantidade que usou e o que pagou na embalagem (ex.: 395 g por R$ 7,50).</p></div>
+  <div class="card"><div class="row2"><label class="f"><span>Margem de lucro desejada (%)</span><input data-c="margem" type="number" inputmode="decimal" value="${c.margem}"></label><label class="f"><span>Preço que pretendo cobrar (R$)</span><input data-c="preco" type="number" step="any" inputmode="decimal" value="${c.preco || ''}"></label></div></div>
+  <div id="calc-res"></div>`;
+  $('#calc-rows').addEventListener('input', e => {
+    const row = e.target.closest('.ing'); if (!row) return; const i = +row.dataset.i, k = e.target.dataset.k, it = CALC.itens[i];
+    it[k] = (k === 'nome' || k === 'un') ? e.target.value : num(e.target.value);
+    if (k === 'nome' && (ING[e.target.value] || S.insumos.some(x => x.nome === e.target.value))) { calcPreencher(it, e.target.value); ['un', 'pack', 'preco'].forEach(f => row.querySelector(`[data-k=${f}]`).value = it[f]); }
+    resCalc();
+  });
+  $$('[data-c]').forEach(el => el.addEventListener('input', () => { CALC[el.dataset.c] = el.dataset.c === 'nome' ? el.value : num(el.value); resCalc(); }));
+  resCalc();
+};
+const linhaCalc = (it, i) => `<div class="ing" data-i="${i}"><input list="dl-ing" placeholder="Ingrediente" data-k="nome" value="${esc(it.nome)}"><button class="x" data-act="calcDel" data-id="${i}">✕</button><div class="r3"><label>Usei<input type="number" step="any" inputmode="decimal" data-k="qtd" value="${it.qtd || ''}"></label><label>Unid.<select data-k="un">${['g', 'ml', 'un'].map(u => `<option ${u === it.un ? 'selected' : ''}>${u}</option>`).join('')}</select></label><label>Embal.<input type="number" step="any" inputmode="decimal" data-k="pack" value="${it.pack || ''}"></label><label>Preço R$<input type="number" step="any" inputmode="decimal" data-k="preco" value="${it.preco || ''}"></label></div></div>`;
+function calcValores() { const c = CALC, cf = cfg(); const itens = c.itens.filter(i => i.qtd > 0 && i.pack > 0).map(i => ({ qtd: i.qtd, pu: i.preco / i.pack })); return calcular(itens, { rend: c.rend, minutos: c.minutos, emb: c.emb, valorHora: cf.valorHora, indireto: cf.indireto }); }
+function resCalc() {
+  const c = CALC, r = calcValores(), el = $('#calc-res'); if (!el) return;
+  const mReal = c.preco > 0 ? (c.preco - r.un) / c.preco * 100 : null;
+  el.innerHTML = `<div class="card"><h3>Resultado</h3>
+  <div class="tot"><span>Ingredientes</span><span>${R$(r.insumos)}</span></div><div class="tot"><span>Embalagens (${N(c.rend)} un)</span><span>${R$(r.emb)}</span></div>
+  <div class="tot"><span>Seu tempo (${N(c.minutos)} min a ${R$(cfg().valorHora)}/h)</span><span>${R$(r.mo)}</span></div><div class="tot"><span>Gás, energia, água (${cfg().indireto}%)</span><span>${R$(r.ind)}</span></div>
+  <div class="tot"><span>Custo do lote</span><span>${R$(r.total)}</span></div><div class="tot big"><span>Custo por geladinho</span><span>${R$(r.un)}</span></div></div>
+  <div class="card"><h3>Quanto cobrar</h3><table><tr><th>Margem</th><th class="n">Preço</th><th class="n">Lucro/un</th><th class="n">Lucro/lote</th></tr>${[40, 50, 60, 70].map(m => { const p = sugerido(r.un, m); return `<tr><td>${m}%</td><td class="n"><b>${R$(p)}</b></td><td class="n">${R$(p - r.un)}</td><td class="n">${R$((p - r.un) * c.rend)}</td></tr>`; }).join('')}</table>
+  ${mReal !== null ? `<div class="alerta ${mReal >= 40 ? 'ok' : mReal >= 20 ? 'warn' : 'bad'}" style="margin-top:10px">Cobrando ${R$(c.preco)}: lucro de ${R$(c.preco - r.un)} por unidade (${N(mReal, 0)}% de margem) e ${R$((c.preco - r.un) * c.rend)} por lote.</div>` : ''}
+  <div class="acts"><button class="btn" data-act="calcSalvar">🍓 Salvar como sabor</button></div></div>`;
+}
+Object.assign(AC, {
+  calcAdd: () => { CALC.itens.push({ nome: '', qtd: 0, un: 'g', pack: 0, preco: 0 }); ROTAS.calc(); },
+  calcDel: id => { CALC.itens.splice(+id, 1); if (!CALC.itens.length) CALC.itens.push({ nome: '', qtd: 0, un: 'g', pack: 0, preco: 0 }); ROTAS.calc(); },
+  calcLimpar: () => { CALC = calcNovo(); ROTAS.calc(); },
+  calcDe: i => { const r = RECEITAS[+i]; CALC = { ...calcNovo(), nome: r.n, rend: r.rend, receita: +i, itens: r.ing.map(([nome, qtd]) => { const it = { nome, qtd, un: 'g', pack: 0, preco: 0 }; calcPreencher(it, nome); it.qtd = qtd; return it; }) }; fecharModal(); location.hash = '#/calc'; if (location.hash === '#/calc') ROTAS.calc(); },
+  calcReceita: () => { abrirModal({ titulo: 'Carregar receita', corpo: SEL('Escolha a receita', 'r', RECEITAS.map((r, i) => [i, r.n])), salvar: m => { AC.calcDe(val(m, 'r')); return false; }, rotulo: 'Carregar' }); },
+  calcSalvar: () => {
+    const c = CALC, r = calcValores(), cf = cfg(); const cor = c.receita != null ? RECEITAS[c.receita].cor : '#F25C8A', cat = c.receita != null ? RECEITAS[c.receita].c : 'C';
+    abrirModal({
+      titulo: 'Salvar como sabor', corpo: F('Nome', 'nome', c.nome) + `<div class="row2">${F('Custo (R$)', 'custo', (Math.round(r.un * 100) / 100), 'number')}${F('Preço (R$)', 'preco', c.preco || sugerido(r.un, c.margem || cf.margem), 'number')}</div>`,
+      salvar: async m => { const nome = val(m, 'nome').trim(); if (!nome) { toast('Informe o nome.'); return false; } await salvar('sabores', { nome, cat, cor, custo: num(val(m, 'custo')), preco: num(val(m, 'preco')), receita: c.receita }); toast('Sabor salvo no cardápio.'); }
+    });
+  }
+});
+
+/* =====================  VENDAS  ===================== */
+const VD = { mes: hoje().slice(0, 7), filtro: 'todas', q: '' };
+function pedidos(l) { const g = {}; l.forEach(x => { const k = x.pedido || x.id; (g[k] = g[k] || []).push(x); }); return Object.entries(g).map(([k, v]) => ({ k, v })).sort((a, b) => (b.v[0].data + b.k).localeCompare(a.v[0].data + a.k)); }
+ROTAS.vendas = () => {
+  let l = S.vendas.filter(x => (VD.mes === 'todos' || chave(x.data) === VD.mes) && (!VD.q || (x.cliente || '').toLowerCase().includes(VD.q.toLowerCase())));
+  const filtros = { todas: 'Todas', encomendas: 'Encomendas', receber: 'A receber', entregues: 'Entregues' };
+  if (VD.filtro === 'encomendas') l = l.filter(x => x.entrega === 'encomenda'); if (VD.filtro === 'receber') l = l.filter(x => !x.pago); if (VD.filtro === 'entregues') l = l.filter(x => x.entrega === 'entregue');
+  const ped = pedidos(l), tot = sum(l, x => x.qtd * x.preco);
+  $('#view').innerHTML = `<div class="pghead"><div><h2>🧾 Vendas e encomendas</h2><p>${ped.length} pedido(s) · total ${R$(tot)}</p></div><button class="btn" data-act="novaVenda">+ Nova venda</button></div>
+  <div class="row2"><label class="f"><span>Mês</span><input type="month" id="vm" value="${VD.mes === 'todos' ? '' : VD.mes}"></label><label class="f"><span>Cliente</span><input id="vq" placeholder="Buscar cliente" value="${esc(VD.q)}"></label></div>
+  <div class="chips">${Object.entries(filtros).map(([k, v]) => `<button class="chip ${VD.filtro === k ? 'on' : ''}" data-act="vfiltro" data-id="${k}">${v}</button>`).join('')}<button class="chip ${VD.mes === 'todos' ? 'on' : ''}" data-act="vtodos">Todos os meses</button></div>
+  ${ped.length ? ped.map(({ k, v }) => { const a = v[0], t = sum(v, x => x.qtd * x.preco), pago = v.every(x => x.pago), ent = v.every(x => x.entrega === 'entregue'); return `<div class="card"><div class="item" style="border:0;padding:0"><div class="t"><b>${esc(a.cliente || 'Cliente não informado')}</b><small>${fdata(a.data)} · ${esc(a.pag || '')}${a.dataEntrega && !ent ? ' · entrega ' + fdata(a.dataEntrega) : ''}</small></div><div class="v">${R$(t)}</div></div>
+    <p style="margin:6px 0">${v.map(x => `${x.qtd}× ${esc(x.saborNome)}`).join(', ')}</p>${a.obs ? `<p class="muted">${esc(a.obs)}</p>` : ''}
+    <span class="badge ${pago ? 'ok' : 'warn'}">${pago ? 'Pago' : 'A receber'}</span> <span class="badge ${ent ? 'ok' : 'mut'}">${ent ? 'Entregue' : 'Encomenda'}</span>
+    <div class="acts">${ent ? '' : `<button class="btn tq sm" data-act="entregar" data-id="${k}">✓ Marcar entregue</button>`}${pago ? '' : `<button class="btn lil sm" data-act="receber" data-id="${k}">💰 Marcar pago</button>`}<button class="btn ghost sm" data-act="delVenda" data-id="${k}">Excluir</button></div></div>`; }).join('') : vazio('🧾', 'Nenhuma venda encontrada neste filtro.', '<button class="btn" data-act="novaVenda">Registrar venda</button>')}`;
+  $('#vm').onchange = e => { VD.mes = e.target.value || 'todos'; ROTAS.vendas(); };
+  $('#vq').oninput = e => { VD.q = e.target.value; clearTimeout(VD.t); VD.t = setTimeout(() => { const p = $('#vq').selectionStart; ROTAS.vendas(); $('#vq').focus(); $('#vq').setSelectionRange(p, p); }, 350); };
+};
+const grupo = k => S.vendas.filter(x => (x.pedido || x.id) === k);
+Object.assign(AC, {
+  vfiltro: id => { VD.filtro = id; ROTAS.vendas(); }, vtodos: () => { VD.mes = 'todos'; ROTAS.vendas(); },
+  entregar: async k => { for (const x of grupo(k)) await salvar('vendas', { ...x, entrega: 'entregue', dataEntrega: x.dataEntrega && x.entrega === 'encomenda' ? hoje() : x.dataEntrega }); toast('Entrega registrada.'); refrescar(); },
+  receber: async k => { for (const x of grupo(k)) await salvar('vendas', { ...x, pago: true }); toast('Pagamento registrado.'); refrescar(); },
+  delVenda: async k => { if (await confirmar('Excluir este pedido?')) { for (const x of grupo(k)) await remover('vendas', x.id); refrescar(); } },
+  novaVenda: () => {
+    if (!S.sabores.length) { toast('Cadastre um sabor primeiro.'); location.hash = '#/receitas'; return; }
+    const linha = () => `<div class="lin"><select name="s">${S.sabores.map(s => `<option value="${s.id}" data-p="${s.preco}">${esc(s.nome)}</option>`).join('')}</select><input name="q" type="number" min="1" value="1" inputmode="numeric"><input name="p" type="number" step="any" inputmode="decimal"><button type="button" class="x" data-del>✕</button></div>`;
+    const m = abrirModal({
+      titulo: 'Nova venda',
+      corpo: `<div class="muted" style="font-size:12px;display:grid;grid-template-columns:1fr 62px 84px 32px;gap:6px"><span>Sabor</span><span>Qtd</span><span>Preço un.</span><span></span></div><div id="ls">${linha()}</div><button type="button" class="btn ghost sm" id="addl">+ outro sabor</button><div style="height:10px"></div>
+      ${F('Cliente (opcional)', 'cliente')}<div class="row2">${F('Data', 'data', hoje(), 'date')}${SEL('Pagamento', 'pag', PAGS)}</div>
+      <div class="row2">${SEL('Situação do pagamento', 'pago', [['1', 'Já foi pago'], ['0', 'A receber']])}${SEL('Entrega', 'entrega', [['entregue', 'Entregue agora'], ['encomenda', 'Encomenda (entregar depois)']])}</div>${F('Data da entrega (encomendas)', 'dataEntrega', addDias(1), 'date')}${F('Observações', 'obs')}`,
+      salvar: async mm => {
+        const linhas = $$('.lin', mm).map(l => ({ id: l.querySelector('[name=s]').value, q: num(l.querySelector('[name=q]').value), p: num(l.querySelector('[name=p]').value) })).filter(l => l.q > 0);
+        if (!linhas.length) { toast('Informe ao menos um item.'); return false; }
+        const ped = uid(), ent = val(mm, 'entrega'), falta = [];
+        for (const l of linhas) {
+          const s = S.sabores.find(x => x.id === l.id); if (ent === 'entregue' && prontos(s.id) < l.q) falta.push(s.nome);
+          await salvar('vendas', { pedido: ped, data: val(mm, 'data') || hoje(), saborId: s.id, saborNome: s.nome, qtd: l.q, preco: l.p, custo: s.custo, cliente: val(mm, 'cliente').trim(), pag: val(mm, 'pag'), pago: val(mm, 'pago') === '1', entrega: ent, dataEntrega: ent === 'encomenda' ? val(mm, 'dataEntrega') : '', obs: val(mm, 'obs').trim() });
+        }
+        toast(falta.length ? 'Venda salva. Atenção: estoque pronto insuficiente de ' + falta.join(', ') + '.' : 'Venda registrada!'); refrescar();
+      }
+    });
+    const pp = l => { const o = l.querySelector('[name=s]').selectedOptions[0]; l.querySelector('[name=p]').value = o.dataset.p; };
+    pp($('.lin', m));
+    $('#ls', m).addEventListener('change', e => { if (e.target.name === 's') pp(e.target.closest('.lin')); });
+    $('#ls', m).addEventListener('click', e => { if (e.target.dataset.del !== undefined && $$('.lin', m).length > 1) e.target.closest('.lin').remove(); });
+    $('#addl', m).onclick = () => { $('#ls', m).insertAdjacentHTML('beforeend', linha()); pp($('#ls', m).lastElementChild); };
+  }
+});
+
+/* =====================  PRODUÇÃO  ===================== */
+ROTAS.producao = () => {
+  const l = [...S.producoes].sort((a, b) => (b.data + b.id).localeCompare(a.data + a.id)).slice(0, 40);
+  $('#view').innerHTML = `<div class="pghead"><div><h2>🧊 Produção</h2><p>Registre cada lote. Os geladinhos entram no estoque de prontos.</p></div><div class="acts"><button class="btn" data-act="novaProducao">+ Produzir</button><button class="btn ghost" data-act="novaPerda">Registrar perda</button></div></div>
+  <div class="card"><h3>No freezer agora</h3>${S.sabores.length ? S.sabores.map(s => { const p = prontos(s.id), r = reservado(s.id); return `<div class="item"><div style="flex:none">${gel(s.cor, 28)}</div><div class="t"><b>${esc(s.nome)}</b>${r ? `<small>${r} reservado(s) em encomendas</small>` : ''}</div><div class="v"><span class="badge ${p <= 0 ? 'bad' : p <= 5 ? 'warn' : 'ok'}">${N(Math.max(0, p))} un</span></div></div>`; }).join('') : vazio('🍧', 'Cadastre sabores para controlar a produção.')}</div>
+  <div class="card"><h3>Últimos registros</h3>${l.length ? l.map(x => `<div class="item"><div class="t"><b>${esc(x.saborNome)}</b><small>${fdata(x.data)}${x.obs ? ' · ' + esc(x.obs) : ''}</small></div><div class="v" style="color:${x.qtd < 0 ? 'var(--bad)' : 'var(--ok)'}">${x.qtd > 0 ? '+' : ''}${N(x.qtd)}</div><button class="x" data-act="delProd" data-id="${x.id}" title="Excluir">✕</button></div>`).join('') : vazio('📝', 'Nenhuma produção registrada.')}</div>`;
+};
+Object.assign(AC, {
+  delProd: async id => { if (await confirmar('Excluir este registro? O estoque pronto será recalculado.')) { await remover('producoes', id); refrescar(); } },
+  novaProducao: () => {
+    if (!S.sabores.length) { toast('Cadastre um sabor primeiro.'); location.hash = '#/receitas'; return; }
+    abrirModal({
+      titulo: 'Registrar produção', corpo: SEL('Sabor', 'saborId', S.sabores.map(s => [s.id, s.nome])) + `<div class="row2">${F('Quantidade (un)', 'qtd', '', 'number', 'inputmode="numeric"')}${F('Data', 'data', hoje(), 'date')}</div><label class="ck"><input type="checkbox" name="baixa" checked> Baixar insumos do estoque (se o sabor tiver receita vinculada)</label>${F('Observação / lote', 'obs')}`,
+      salvar: async m => {
+        const s = S.sabores.find(x => x.id === val(m, 'saborId')), q = num(val(m, 'qtd')); if (q <= 0) { toast('Informe a quantidade.'); return false; }
+        const data = val(m, 'data') || hoje(); await salvar('producoes', { data, saborId: s.id, saborNome: s.nome, qtd: q, obs: val(m, 'obs').trim() });
+        let msg = 'Produção registrada.';
+        if (m.querySelector('[name=baixa]').checked && s.receita != null && RECEITAS[s.receita]) { const r = await baixarInsumos(s, q, data); if (r.ok && !S.insumos.length) msg += ' Cadastre seus insumos no Estoque para a baixa automática.'; else if (r.falta.length) msg += ' Insumos faltando ou não cadastrados: ' + r.falta.join(', ') + '.'; }
+        toast(msg); refrescar();
+      }
+    });
+  },
+  novaPerda: () => {
+    if (!S.sabores.length) return toast('Cadastre um sabor primeiro.');
+    abrirModal({ titulo: 'Registrar perda ou degustação', corpo: SEL('Sabor', 'saborId', S.sabores.map(s => [s.id, s.nome])) + `<div class="row2">${F('Quantidade', 'qtd', '', 'number')}${F('Data', 'data', hoje(), 'date')}</div>${F('Motivo', 'obs', 'Perda / degustação')}`, salvar: async m => { const s = S.sabores.find(x => x.id === val(m, 'saborId')), q = num(val(m, 'qtd')); if (q <= 0) { toast('Informe a quantidade.'); return false; } await salvar('producoes', { data: val(m, 'data') || hoje(), saborId: s.id, saborNome: s.nome, qtd: -q, obs: val(m, 'obs'), tipo: 'perda' }); refrescar(); } });
+  }
+});
+async function baixarInsumos(s, q, data) {
+  const r = RECEITAS[s.receita], ok = [], falta = [];
+  for (const [nome, qt] of r.ing) {
+    if (nome === 'Água') continue; const ins = S.insumos.find(i => i.nome.toLowerCase() === nome.toLowerCase()); if (!ins) { falta.push(nome); continue; }
+    const uso = qt / r.rend * q, novo = Math.max(0, ins.qtd - uso); if (ins.qtd < uso) falta.push(nome);
+    await salvar('movs', { data, insumoId: ins.id, insumoNome: ins.nome, tipo: 'producao', qtd: -(ins.qtd - novo), obs: `Produção ${q}× ${s.nome}` });
+    await salvar('insumos', { ...ins, qtd: novo }); ok.push(nome);
+  } return { ok, falta };
+}
+
+/* =====================  ESTOQUE  ===================== */
+const EST = { aba: 'insumos' };
+const stInsumo = i => i.validade && i.validade < hoje() ? ['Vencido', 'bad'] : i.qtd <= 0 ? ['Zerado', 'bad'] : (i.min > 0 && i.qtd <= i.min) ? ['Baixo', 'warn'] : (i.validade && i.validade <= addDias(7)) ? ['Vence logo', 'warn'] : ['OK', 'ok'];
+ROTAS.estoque = () => {
+  const abas = [['insumos', 'Insumos'], ['prontos', 'Prontos'], ['hist', 'Histórico']]; let corpo = '';
+  if (EST.aba === 'insumos') {
+    const l = [...S.insumos].sort((a, b) => a.nome.localeCompare(b.nome));
+    corpo = `<div class="acts" style="margin-bottom:10px"><button class="btn" data-act="novoInsumo">+ Insumo</button><button class="btn ghost" data-act="insumosPadrao">Carregar lista padrão</button></div>` +
+      (l.length ? l.map(i => { const [t, c] = stInsumo(i); return `<div class="card"><div class="item" style="border:0;padding:0"><div class="t"><b>${esc(i.nome)}</b><small>Mínimo ${N(i.min, 1)} ${i.un} · ${R$(i.custoUn * (i.un === 'un' ? 1 : 100))}/${i.un === 'un' ? 'un' : '100 ' + i.un}${i.validade ? ' · val. ' + fdata(i.validade) : ''}</small></div><div class="v">${N(i.qtd, 1)} ${i.un}<br><span class="badge ${c}">${t}</span></div></div><div class="acts"><button class="btn tq sm" data-act="entrada" data-id="${i.id}">+ Entrada</button><button class="btn ghost sm" data-act="ajuste" data-id="${i.id}">Ajustar</button><button class="btn ghost sm" data-act="editInsumo" data-id="${i.id}">Editar</button><button class="btn ghost sm" data-act="delInsumo" data-id="${i.id}">✕</button></div></div>`; }).join('') : vazio('📦', 'Nenhum insumo cadastrado. Carregue a lista padrão para começar rápido.'));
+  } else if (EST.aba === 'prontos') {
+    corpo = `<div class="card">${S.sabores.length ? `<table><tr><th>Sabor</th><th class="n">Estoque</th><th class="n">Reservado</th><th class="n">Livre</th></tr>${S.sabores.map(s => { const p = Math.max(0, prontos(s.id)), r = reservado(s.id); return `<tr><td>${esc(s.nome)}</td><td class="n">${N(p)}</td><td class="n">${N(r)}</td><td class="n"><span class="badge ${p - r <= 0 ? 'bad' : p - r <= 5 ? 'warn' : 'ok'}">${N(p - r)}</span></td></tr>`; }).join('')}</table>` : vazio('🍧', 'Sem sabores cadastrados.')}</div>`;
+  } else {
+    const l = [...S.movs].sort((a, b) => (b.data + b.id).localeCompare(a.data + a.id)).slice(0, 100);
+    corpo = `<div class="card">${l.length ? l.map(x => `<div class="item"><div class="t"><b>${esc(x.insumoNome)}</b><small>${fdata(x.data)} · ${esc(x.tipo)}${x.obs ? ' · ' + esc(x.obs) : ''}</small></div><div class="v" style="color:${x.qtd < 0 ? 'var(--bad)' : 'var(--ok)'}">${x.qtd > 0 ? '+' : ''}${N(x.qtd, 1)}</div></div>`).join('') : vazio('🕘', 'Sem movimentações.')}</div>`;
+  }
+  $('#view').innerHTML = `<div class="pghead"><div><h2>📦 Estoque</h2><p>Insumos, geladinhos prontos e histórico.</p></div></div><div class="chips">${abas.map(([k, v]) => `<button class="chip ${EST.aba === k ? 'on' : ''}" data-act="aba" data-id="${k}">${v}</button>`).join('')}</div>${corpo}`;
+};
+function modalInsumo(i = {}) {
+  const pack = i.un === 'un' ? 1 : 100;
+  abrirModal({
+    titulo: i.id ? 'Editar insumo' : 'Novo insumo',
+    corpo: F('Nome', 'nome', i.nome || '', 'text', 'list="dl-ing"') + `<div class="row2">${SEL('Unidade', 'un', ['g', 'ml', 'un'], i.un || 'g')}${F('Quantidade atual', 'qtd', i.qtd ?? 0, 'number')}</div><div class="row2">${F('Estoque mínimo', 'min', i.min ?? 0, 'number')}${F('Validade', 'validade', i.validade || '', 'date')}</div><div class="row2">${F('Qtd da embalagem', 'pack', i.custoUn ? pack : '', 'number')}${F('Preço da embalagem (R$)', 'preco', i.custoUn ? Math.round(i.custoUn * pack * 100) / 100 : '', 'number')}</div>`,
+    salvar: async m => {
+      const nome = val(m, 'nome').trim(); if (!nome) { toast('Informe o nome.'); return false; }
+      const pk = num(val(m, 'pack')), pr = num(val(m, 'preco')); await salvar('insumos', { ...i, nome, un: val(m, 'un'), qtd: num(val(m, 'qtd')), min: num(val(m, 'min')), validade: val(m, 'validade'), custoUn: pk > 0 ? pr / pk : (i.custoUn || 0) }); refrescar();
+    }
+  });
+}
+Object.assign(AC, {
+  aba: id => { EST.aba = id; ROTAS.estoque(); }, novoInsumo: () => modalInsumo(), editInsumo: id => modalInsumo(S.insumos.find(i => i.id === id)),
+  delInsumo: async id => { if (await confirmar('Excluir este insumo?')) { await remover('insumos', id); refrescar(); } },
+  insumosPadrao: async () => { let n = 0; for (const [nome, [pk, un, pr]] of Object.entries(ING)) { if (nome === 'Água' || S.insumos.some(i => i.nome.toLowerCase() === nome.toLowerCase())) continue; await salvar('insumos', { nome, un, qtd: 0, min: pk, validade: '', custoUn: pr / pk }); n++; } toast(n + ' insumos adicionados (preços de referência: ajuste aos seus).'); refrescar(); },
+  entrada: id => {
+    const i = S.insumos.find(x => x.id === id);
+    abrirModal({
+      titulo: 'Entrada: ' + esc(i.nome), corpo: `<div class="row2">${F('Quantidade (' + i.un + ')', 'qtd', '', 'number')}${F('Valor total pago (R$)', 'valor', '', 'number')}</div><div class="row2">${F('Data', 'data', hoje(), 'date')}${F('Validade', 'validade', i.validade || '', 'date')}</div><label class="ck"><input type="checkbox" name="desp" checked> Lançar também como despesa</label>`,
+      salvar: async m => {
+        const q = num(val(m, 'qtd')), v = num(val(m, 'valor')); if (q <= 0) { toast('Informe a quantidade.'); return false; } const data = val(m, 'data') || hoje();
+        await salvar('movs', { data, insumoId: i.id, insumoNome: i.nome, tipo: 'entrada', qtd: q, valor: v, obs: v ? R$(v) : '' });
+        await salvar('insumos', { ...i, qtd: i.qtd + q, custoUn: v > 0 ? v / q : i.custoUn, validade: val(m, 'validade') || i.validade });
+        if (v > 0 && m.querySelector('[name=desp]').checked) await salvar('despesas', { data, categoria: CATS_DESP[0], descricao: 'Compra: ' + i.nome, valor: v });
+        toast('Entrada registrada.'); refrescar();
+      }
+    });
+  },
+  ajuste: id => {
+    const i = S.insumos.find(x => x.id === id);
+    abrirModal({ titulo: 'Ajustar: ' + esc(i.nome), corpo: F('Quantidade real em estoque (' + i.un + ')', 'qtd', i.qtd, 'number') + F('Motivo', 'obs', 'Contagem do estoque'), salvar: async m => { const q = num(val(m, 'qtd')); await salvar('movs', { data: hoje(), insumoId: i.id, insumoNome: i.nome, tipo: 'ajuste', qtd: q - i.qtd, obs: val(m, 'obs') }); await salvar('insumos', { ...i, qtd: q }); refrescar(); } });
+  }
+});
+
+/* =====================  DESPESAS  ===================== */
+const DS = { mes: hoje().slice(0, 7) };
+ROTAS.despesas = () => {
+  const l = S.despesas.filter(x => DS.mes === 'todos' || chave(x.data) === DS.mes).sort((a, b) => (b.data + b.id).localeCompare(a.data + a.id)), tot = sum(l, x => x.valor);
+  const por = {}; l.forEach(x => por[x.categoria] = (por[x.categoria] || 0) + x.valor); const cats = Object.entries(por).sort((a, b) => b[1] - a[1]);
+  $('#view').innerHTML = `<div class="pghead"><div><h2>💸 Despesas</h2><p>Total ${DS.mes === 'todos' ? 'geral' : 'do mês'}: <b>${R$(tot)}</b></p></div><button class="btn" data-act="novaDespesa">+ Despesa</button></div>
+  <label class="f"><span>Mês</span><input type="month" id="dm" value="${DS.mes === 'todos' ? '' : DS.mes}"></label>
+  ${cats.length ? `<div class="card"><h3>Por categoria</h3><canvas id="gd"></canvas></div>` : ''}
+  <div class="card">${l.length ? l.map(x => `<div class="item"><div class="t"><b>${esc(x.descricao || x.categoria)}</b><small>${fdata(x.data)} · ${esc(x.categoria)}</small></div><div class="v">${R$(x.valor)}</div><button class="x" data-act="delDespesa" data-id="${x.id}">✕</button></div>`).join('') : vazio('💸', 'Nenhuma despesa neste período.')}</div>`;
+  $('#dm').onchange = e => { DS.mes = e.target.value || 'todos'; ROTAS.despesas(); };
+  if (cats.length) chart('#gd', { type: 'doughnut', data: { labels: cats.map(c => c[0]), datasets: [{ data: cats.map(c => c[1]), backgroundColor: ['#F25C8A', '#8E6CEF', '#1FB5A6', '#FFC85C', '#E8704A', '#9BD36A', '#4B2A5F', '#F7A8B8', '#6D3B8E', '#F3D98B', '#A47551', '#B2213F', '#5A3A2A', '#CFC6C0'] }] }, options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } } });
+};
+Object.assign(AC, {
+  novaDespesa: () => abrirModal({ titulo: 'Nova despesa', corpo: F('Descrição', 'desc') + SEL('Categoria', 'cat', CATS_DESP) + `<div class="row2">${F('Valor (R$)', 'valor', '', 'number')}${F('Data', 'data', hoje(), 'date')}</div>`, salvar: async m => { const v = num(val(m, 'valor')); if (v <= 0) { toast('Informe o valor.'); return false; } await salvar('despesas', { data: val(m, 'data') || hoje(), categoria: val(m, 'cat'), descricao: val(m, 'desc').trim(), valor: v }); refrescar(); } }),
+  delDespesa: async id => { if (await confirmar('Excluir esta despesa?')) { await remover('despesas', id); refrescar(); } }
+});
+
+/* =====================  RELATÓRIOS  ===================== */
+const RP = { per: 'mes' };
+function periodo() {
+  const d = new Date(), a = d.getFullYear(), m = d.getMonth();
+  if (RP.per === 'mes') return [iso(new Date(a, m, 1)), iso(new Date(a, m + 1, 0))];
+  if (RP.per === 'ant') return [iso(new Date(a, m - 1, 1)), iso(new Date(a, m, 0))];
+  if (RP.per === '30') return [addDias(-30), hoje()]; if (RP.per === 'ano') return [a + '-01-01', a + '-12-31']; return ['0000-01-01', '9999-12-31'];
+}
+ROTAS.relatorios = () => {
+  const [i, f] = periodo(), dentro = x => x.data >= i && x.data <= f, v = S.vendas.filter(dentro), d = S.despesas.filter(dentro);
+  const fat = sum(v, x => x.qtd * x.preco), rec = sum(v.filter(x => x.pago), x => x.qtd * x.preco), cmv = sum(v, x => x.qtd * (x.custo || 0)), desp = sum(d, x => x.valor);
+  const por = {}; v.forEach(x => { const p = por[x.saborNome] = por[x.saborNome] || { q: 0, f: 0, l: 0 }; p.q += x.qtd; p.f += x.qtd * x.preco; p.l += x.qtd * (x.preco - (x.custo || 0)); });
+  const tab = Object.entries(por).sort((a, b) => b[1].f - a[1].f);
+  $('#view').innerHTML = `<div class="pghead"><div><h2>📊 Relatórios</h2><p>Resultados do seu negócio.</p></div></div>
+  <div class="chips">${[['mes', 'Este mês'], ['ant', 'Mês passado'], ['30', '30 dias'], ['ano', 'Este ano'], ['tudo', 'Tudo']].map(([k, l]) => `<button class="chip ${RP.per === k ? 'on' : ''}" data-act="rper" data-id="${k}">${l}</button>`).join('')}</div>
+  <div class="grid k">${kpi('Vendido', R$(fat), N(sum(v, x => x.qtd)) + ' geladinhos', 'rosa')}${kpi('Recebido', R$(rec), 'A receber: ' + R$(fat - rec), 'tq')}${kpi('Lucro bruto', R$(fat - cmv), 'Vendas − custo dos geladinhos', 'sol')}${kpi('Resultado de caixa', R$(rec - desp), 'Recebido − despesas (' + R$(desp) + ')', 'lil')}</div>
+  <div class="card" style="margin-top:12px"><h3>Por sabor</h3>${tab.length ? `<table><tr><th>Sabor</th><th class="n">Qtd</th><th class="n">Vendido</th><th class="n">Lucro</th></tr>${tab.map(([n, p]) => `<tr><td>${esc(n)}</td><td class="n">${N(p.q)}</td><td class="n">${R$(p.f)}</td><td class="n">${R$(p.l)}</td></tr>`).join('')}</table>` : vazio('📊', 'Sem vendas no período.')}</div>
+  ${tab.length ? `<div class="card"><h3>Vendas por sabor (R$)</h3><canvas id="gr"></canvas></div>` : ''}
+  <div class="card"><h3>Exportar (CSV para Excel)</h3><div class="acts"><button class="btn ghost sm" data-act="csv" data-id="vendas">Vendas</button><button class="btn ghost sm" data-act="csv" data-id="despesas">Despesas</button><button class="btn ghost sm" data-act="csv" data-id="producao">Produção</button><button class="btn ghost sm" data-act="csv" data-id="estoque">Insumos</button><button class="btn ghost sm" data-act="csv" data-id="sabores">Sabores</button></div><p class="muted" style="margin-top:8px;font-size:12.5px">Vendas e despesas exportadas respeitam o período escolhido.</p></div>`;
+  if (tab.length) chart('#gr', { type: 'bar', data: { labels: tab.slice(0, 8).map(t => t[0]), datasets: [{ data: tab.slice(0, 8).map(t => t[1].f), backgroundColor: '#8E6CEF', borderRadius: 8 }] }, options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+};
+Object.assign(AC, {
+  rper: id => { RP.per = id; ROTAS.relatorios(); },
+  csv: id => {
+    const [i, f] = periodo(), dentro = x => x.data >= i && x.data <= f, h = hoje();
+    if (id === 'vendas') csv(`vendas-${h}.csv`, ['Data', 'Cliente', 'Sabor', 'Qtd', 'Preço un.', 'Total', 'Custo un.', 'Pagamento', 'Pago', 'Entrega'], S.vendas.filter(dentro).map(x => [fdata(x.data), x.cliente, x.saborNome, x.qtd, dec(x.preco), dec(x.qtd * x.preco), dec(x.custo), x.pag, x.pago ? 'Sim' : 'Não', x.entrega]));
+    if (id === 'despesas') csv(`despesas-${h}.csv`, ['Data', 'Categoria', 'Descrição', 'Valor'], S.despesas.filter(dentro).map(x => [fdata(x.data), x.categoria, x.descricao, dec(x.valor)]));
+    if (id === 'producao') csv(`producao-${h}.csv`, ['Data', 'Sabor', 'Quantidade', 'Obs'], S.producoes.map(x => [fdata(x.data), x.saborNome, x.qtd, x.obs]));
+    if (id === 'estoque') csv(`insumos-${h}.csv`, ['Insumo', 'Unidade', 'Quantidade', 'Mínimo', 'Custo por unidade', 'Validade'], S.insumos.map(x => [x.nome, x.un, dec(x.qtd), dec(x.min), dec(x.custoUn), fdata(x.validade)]));
+    if (id === 'sabores') csv(`sabores-${h}.csv`, ['Sabor', 'Categoria', 'Custo', 'Preço', 'Margem %'], S.sabores.map(x => [x.nome, CATS[x.cat], dec(x.custo), dec(x.preco), dec(x.preco > 0 ? (x.preco - x.custo) / x.preco * 100 : 0)]));
+  }
+});
+
+/* =====================  GUIA  ===================== */
+ROTAS.guia = () => {
+  const g = [
+    ['💰', 'Como precificar', ['Preço = custo por unidade ÷ (1 − margem). Para 50% de margem, o preço é o dobro do custo.', 'Some ingredientes, embalagem, gás/energia e o seu tempo. Quem esquece o próprio trabalho vende sem lucro.', 'Prefira preços redondos (R$ 6,00 ou R$ 6,50) e teste durante 2 semanas.', 'Revise o preço quando o leite condensado, o leite em pó ou o chocolate subirem.']],
+    ['🧼', 'Higiene e conservação', ['Lave as mãos, use touca e mantenha bancada e utensílios higienizados.', 'Mantenha laticínios refrigerados até a hora de usar.', 'Mantenha o freezer em temperatura de congelamento constante (cerca de −18 °C) e bem organizado.', 'Defina o prazo de validade do seu produto com base em testes e orientação sanitária. Etiquete sempre com data de fabricação.']],
+    ['📜', 'Formalização', ['Muitos geladinheiros começam como MEI. Consulte a regra da sua cidade.', 'A vigilância sanitária local costuma exigir licença para alimentos. Os requisitos variam por município.', 'Procure o Sebrae da sua região para orientação gratuita.']],
+    ['📦', 'Embalagem e rótulo', ['Use saquinhos próprios para alimentos, de 80 ml, com fechamento firme (nó, seladora ou clipe).', 'No rótulo: nome, ingredientes, alérgenos (leite, ovo, amendoim, castanhas, glúten etc.), data de fabricação, validade e contato.', 'Confira a regra de rotulagem vigente para o seu caso.']],
+    ['🛒', 'Onde vender', ['Condomínios, escolas e faculdades, academias, empresas e eventos.', 'WhatsApp com catálogo e Instagram com fotos dos sabores.', 'Revendedores (padarias, mercadinhos, lanchonetes) com preço de atacado.', 'Kits para festas: ofereça pacotes de 20, 50 ou 100 unidades.']],
+    ['📅', 'Calendário de vendas', ['Verão (set a mar): frutas, limão, abacaxi, piña colada sem álcool.', 'Festa junina: pé de moleque, pamonha, paçoca.', 'Páscoa: chocolate belga, prestígio, brigadeiro.', 'Dia dos Namorados: morango do amor, romeu e julieta.', 'Natal: rabanada e sabores de fim de ano em kit presente.']],
+    ['🎯', 'Aumente o ticket médio', ['Combos: “5 por R$ X” e “caixa presente com 6 sabores”.', 'Sabor da semana, para dar motivo de compra.', 'Assinatura semanal para empresas e condomínios.', 'Adicionais: cobertura crocante ou calda por um valor extra.']],
+    ['📸', 'Fotos e Instagram', ['Fotografe com luz natural, fundo liso e o geladinho aberto mostrando a cremosidade.', 'Publique bastidores, enquetes de sabor e depoimentos de clientes.', 'Deixe o link do WhatsApp na bio e responda rápido.']]
+  ];
+  $('#view').innerHTML = `<div class="pghead"><div><h2>💡 Guia do negócio</h2><p>Dicas práticas para vender mais e com mais segurança.</p></div></div><div class="guia">${g.map(([e, t, l]) => `<div class="card"><h3><span>${e}</span>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`;
+};
+
+/* =====================  AJUSTES E BACKUP  ===================== */
+ROTAS.backup = () => {
+  const c = cfg();
+  $('#view').innerHTML = `<div class="pghead"><div><h2>⚙️ Ajustes e backup</h2><p>Seus dados ficam só neste aparelho. Faça backup com frequência.</p></div></div>
+  <div class="card"><h3>Ajustes do negócio</h3><form id="fc">${F('Nome do negócio', 'negocio', c.negocio)}<div class="row2">${F('Valor da sua hora (R$)', 'valorHora', c.valorHora, 'number')}${F('Minutos por lote', 'tempoLote', c.tempoLote, 'number')}</div><div class="row2">${F('Embalagem por unidade (R$)', 'embalagem', c.embalagem, 'number')}${F('Gás/energia/água (% dos insumos)', 'indireto', c.indireto, 'number')}</div>${F('Margem de lucro padrão (%)', 'margem', c.margem, 'number')}<button class="btn" type="submit">Salvar ajustes</button></form></div>
+  <div class="card"><h3>Backup</h3><div class="acts"><button class="btn tq" data-act="exportar">⬇ Baixar backup (.json)</button><label class="btn ghost" style="cursor:pointer">⬆ Restaurar backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p class="muted" style="margin-top:8px;font-size:12.5px">Restaurar substitui todos os dados atuais.</p></div>
+  <div class="card"><h3>Modo demonstração</h3><p class="muted" style="margin-bottom:8px">Veja o sistema com dados de exemplo, sem misturar com os seus dados reais.</p>${modo() === 'demo' ? '<button class="btn" data-act="real">Voltar aos meus dados</button>' : '<button class="btn lil" data-act="demo">Abrir demonstração</button>'}</div>
+  <div class="card"><h3>Zona de perigo</h3><button class="btn bad" data-act="apagar">Apagar todos os dados ${modo() === 'demo' ? 'da demonstração' : 'reais'}</button></div>`;
+  $('#fc').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target); await salvar('config', { id: 'cfg', negocio: f.get('negocio').trim() || CFG0.negocio, valorHora: num(f.get('valorHora')), tempoLote: num(f.get('tempoLote')), embalagem: num(f.get('embalagem')), indireto: num(f.get('indireto')), margem: num(f.get('margem')) }); CALC = null; toast('Ajustes salvos.'); };
+  $('#imp').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try { const o = JSON.parse(await file.text()); if (o.app !== 'geladinho-lucrativo' || !o.dados) throw new Error('Arquivo de backup inválido.'); if (!await confirmar('Substituir todos os dados atuais pelo backup?')) return; for (const s of STORES) { await limparStore(s); for (const x of (o.dados[s] || [])) await req(tx(s, 'readwrite').put(x)); } await carregar(); toast('Backup restaurado!'); render(); }
+    catch (err) { toast('Não consegui restaurar: ' + err.message); }
+  };
+};
+Object.assign(AC, {
+  exportar: () => { const o = { app: 'geladinho-lucrativo', versao: 1, exportado: new Date().toISOString(), dados: {} }; STORES.forEach(s => o.dados[s] = S[s]); baixar(`backup-geladinho-${hoje()}.json`, JSON.stringify(o), 'application/json'); },
+  demo: () => { localStorage.setItem('rp_geladinho_modo', 'demo'); location.hash = '#/inicio'; location.reload(); },
+  real: () => { localStorage.setItem('rp_geladinho_modo', 'real'); location.hash = '#/inicio'; location.reload(); },
+  apagar: async () => { if (await confirmar('Apagar TODOS os dados? Isso não pode ser desfeito. Baixe um backup antes.')) { for (const s of STORES) await limparStore(s); CALC = null; toast('Dados apagados.'); render(); } }
+});
+
+/* ---------- dados de demonstração ---------- */
+async function semearDemo() {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+  const nomes = ['Ninho com Nutella', 'Ninho com Morango', 'Maracujá Cremoso', 'Cookies and Cream', 'Morango', 'Manga', 'Chocolate Belga', 'Prestígio', 'Brigadeiro Recheado', 'Coco com Chia'];
+  const sabs = [];
+  for (const n of nomes) { const i = RECEITAS.findIndex(r => r.n === n), r = RECEITAS[i], c = custoReceita(r), custo = Math.round(c.un * 100) / 100; sabs.push(await salvar('sabores', { nome: r.n, cat: r.c, cor: r.cor, custo, preco: sugerido(custo, 50), receita: i })); }
+  const usados = new Set(); nomes.forEach(n => RECEITAS.find(r => r.n === n).ing.forEach(([g]) => usados.add(g)));
+  for (const g of usados) { if (g === 'Água') continue; const [pk, un, pr] = ING[g]; await salvar('insumos', { nome: g, un, qtd: Math.round(pk * (rnd() < .2 ? .3 : 1 + rnd() * 2)), min: pk * .5, validade: rnd() < .15 ? addDias(5) : addDias(120), custoUn: pr / pk }); }
+  for (let d = 60; d >= 0; d -= 3) { const s = pick(sabs); await salvar('producoes', { data: addDias(-d), saborId: s.id, saborNome: s.nome, qtd: 28 + Math.floor(rnd() * 3) * 14, obs: 'Lote demo' }); const s2 = pick(sabs); await salvar('producoes', { data: addDias(-d), saborId: s2.id, saborNome: s2.nome, qtd: 28 + Math.floor(rnd() * 3) * 14, obs: 'Lote demo' }); }
+  const clientes = ['Marina', 'Condomínio Solar', 'Academia Força', 'Pedro', 'Escola Pequenos', 'Dona Lúcia', 'Rafael', 'Carol'];
+  for (let d = 60; d >= 0; d--) { const n = rnd() < .75 ? 1 + Math.floor(rnd() * 2) : 0; for (let k = 0; k < n; k++) { const ped = uid(), cli = pick(clientes), pag = pick(PAGS.slice(0, 4)), itens = 1 + Math.floor(rnd() * 3); for (let j = 0; j < itens; j++) { const s = pick(sabs); await salvar('vendas', { pedido: ped, data: addDias(-d), saborId: s.id, saborNome: s.nome, qtd: 2 + Math.floor(rnd() * 9), preco: s.preco, custo: s.custo, cliente: cli, pag, pago: d > 1 || rnd() < .6, entrega: 'entregue', dataEntrega: '', obs: '' }); } } }
+  const ped = uid(); for (const s of [sabs[0], sabs[2]]) await salvar('vendas', { pedido: ped, data: hoje(), saborId: s.id, saborNome: s.nome, qtd: 30, preco: s.preco - 0.5, custo: s.custo, cliente: 'Festa da Júlia', pag: 'Pix', pago: false, entrega: 'encomenda', dataEntrega: addDias(2), obs: 'Aniversário infantil' });
+  for (const m of [0, 1, 2]) { const base = new Date(new Date().getFullYear(), new Date().getMonth() - m, 5); const dt = iso(base); for (const [c, v, dsc] of [[0, 380 + rnd() * 120, 'Compra de ingredientes'], [1, 90, 'Saquinhos e etiquetas'], [2, 65, 'Gás'], [3, 120, 'Energia (freezer)'], [7, 45, 'Anúncio no Instagram']]) await salvar('despesas', { data: dt, categoria: CATS_DESP[c], descricao: dsc, valor: Math.round(v * 100) / 100 }); }
+  await salvar('config', { ...CFG0, negocio: 'Geladinhos da Ana (demo)' });
+}
+
+/* ---------- inicialização ---------- */
+(async function () {
+  try {
+    DB = await abrirDB(); await carregar();
+    if (modo() === 'demo' && !S.sabores.length) { await semearDemo(); }
+    montarNav(); window.addEventListener('hashchange', render); render();
+  } catch (e) {
+    console.error(e);
+    $('#view').innerHTML = `<div class="card"><h3>Não foi possível abrir o banco de dados do navegador</h3><p>Verifique se você não está em aba anônima e se o armazenamento do site está liberado.</p><p class="muted">${esc(e.message || e)}</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>
